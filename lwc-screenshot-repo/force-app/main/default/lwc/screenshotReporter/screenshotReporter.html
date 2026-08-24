@@ -1,0 +1,72 @@
+<!--
+  screenshotReporter.html
+  
+  Utility bar LWC component for one-click screenshot capture and
+  ServiceNow incident creation.
+  
+  Placement: Utility Bar (configured in App Manager)
+  
+  Author: Subash Chander Bose Nandi
+-->
+<template>
+    <div class="reporter-container">
+
+        <!-- Default state: ready to capture -->
+        <template if:false={isProcessing}>
+            <div class="header">
+                <lightning-icon icon-name="utility:bug" size="small"></lightning-icon>
+                <span class="title">Report an Issue</span>
+            </div>
+
+            <p class="subtitle">
+                Captures a screenshot and creates a ServiceNow ticket automatically.
+                All fields are pre-filled from your current Salesforce context.
+            </p>
+
+            <!-- Optional: user can add a description before submitting -->
+            <lightning-textarea
+                label="Describe the issue (optional)"
+                placeholder="What were you doing when this happened?"
+                value={userDescription}
+                onchange={handleDescriptionChange}
+                max-length="500">
+            </lightning-textarea>
+
+            <lightning-button
+                label="Capture & Report"
+                variant="brand"
+                icon-name="utility:camera"
+                onclick={handleCapture}
+                class="capture-button">
+            </lightning-button>
+        </template>
+
+        <!-- Processing state: show progress -->
+        <template if:true={isProcessing}>
+            <div class="processing-state">
+                <lightning-spinner size="medium" alternative-text="Processing..."></lightning-spinner>
+                <p class="processing-label">{processingMessage}</p>
+            </div>
+        </template>
+
+        <!-- Success state: ticket created -->
+        <template if:true={isSuccess}>
+            <div class="success-state">
+                <lightning-icon icon-name="utility:success" size="medium" variant="success"></lightning-icon>
+                <p class="success-message">Ticket created successfully!</p>
+                <p class="ticket-number">ServiceNow Ticket: <strong>{serviceNowTicketNumber}</strong></p>
+                <lightning-button label="Report Another Issue" onclick={handleReset}></lightning-button>
+            </div>
+        </template>
+
+        <!-- Error state: something went wrong -->
+        <template if:true={hasError}>
+            <div class="error-state">
+                <lightning-icon icon-name="utility:error" size="medium" variant="error"></lightning-icon>
+                <p class="error-message">{errorMessage}</p>
+                <lightning-button label="Try Again" onclick={handleReset} variant="destructive-text"></lightning-button>
+            </div>
+        </template>
+
+    </div>
+</template>
